@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>С днём рождения, мамочка</title>
+<link href="https://fonts.googleapis.com/css2?family=Lobster&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh; overflow-x: hidden; text-align: center; color: #fff4ec;
+    font-family: Nunito, "Segoe UI", sans-serif;
+    background: linear-gradient(160deg, #2b1145, #6d1f5c, #c2456b, #3d1a5e);
+    background-size: 300% 300%; animation: sky 18s ease infinite;
+  }
+  @keyframes sky { 0%,100% { background-position: 0% 0% } 50% { background-position: 100% 100% } }
+  canvas, #balloons { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  canvas { z-index: 5; }
+
+  /* Конверт */
+  #start { min-height: 100vh; display: grid; place-content: center; justify-items: center; gap: 28px; position: relative; z-index: 2; padding: 16px; }
+  .envelope {
+    width: 240px; height: 160px; border: 0; cursor: pointer; position: relative;
+    background: #ffd9c7; border-radius: 10px; box-shadow: 0 20px 50px #0006;
+    animation: float 3s ease-in-out infinite;
+  }
+  .envelope::before { content: ""; position: absolute; inset: 0 0 auto; height: 95px; background: #ffc1ab; clip-path: polygon(0 0, 100% 0, 50% 100%); border-radius: 10px 10px 0 0; }
+  .envelope span { position: absolute; left: 50%; top: 92px; translate: -50% -50%; font-size: 46px; color: #c2185b; animation: beat 1.2s infinite; }
+  @keyframes float { 50% { transform: translateY(-14px) rotate(-2deg) } }
+  @keyframes beat { 30% { scale: 1.25 } }
+
+  /* Открытка */
+  main { display: none; position: relative; z-index: 2; max-width: 640px; margin: 0 auto; padding: 40px 16px 90px; }
+  body.open #start { display: none; }
+  body.open main { display: block; }
+  main > * { animation: rise 1s ease both; }
+  main > :nth-child(2) { animation-delay: .5s; }
+  main > :nth-child(3) { animation-delay: 1s; }
+  main > :nth-child(4) { animation-delay: 1.5s; }
+  @keyframes rise { from { opacity: 0; transform: translateY(40px) scale(.95) } }
+  h1 {
+    font: 400 clamp(2.6rem, 10vw, 4.6rem)/1.15 Lobster, cursive; padding-bottom: 8px;
+    background: linear-gradient(90deg, #ffe29a, #fff, #ff9ec4, #ffe29a); background-size: 300%;
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    animation: rise 1s ease both, shine 6s linear infinite;
+  }
+  @keyframes shine { to { background-position: 300% 0 } }
+  .wish { margin: 24px 0; padding: 24px; font-size: 1.15rem; line-height: 1.7; background: #ffffff1c; border: 1px solid #ffffff40; border-radius: 22px; backdrop-filter: blur(8px); }
+
+  /* Торт */
+  .cake { width: 250px; margin: 40px auto 12px; cursor: pointer; position: relative; border: 0; background: none; display: block; }
+  .candles { display: flex; justify-content: center; gap: 30px; }
+  .candle { width: 10px; height: 46px; position: relative; background: repeating-linear-gradient(45deg, #fff 0 5px, #ff6f9f 5px 10px); border-radius: 3px; }
+  .candle::after {
+    content: ""; position: absolute; left: -3px; top: -26px; width: 16px; height: 24px;
+    background: radial-gradient(circle at 50% 70%, #fff 15%, #ffd54a 45%, #ff7a18);
+    border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%; box-shadow: 0 0 24px 8px #ffb34788;
+    animation: flame .35s ease-in-out infinite alternate; transform-origin: bottom; transition: opacity .5s;
+  }
+  .cake.out .candle::after { opacity: 0; }
+  @keyframes flame { from { transform: scale(1) rotate(-4deg) } to { transform: scale(.88, 1.12) rotate(4deg) } }
+  .layer { display: block; margin: 0 auto; border-radius: 14px 14px 6px 6px; height: 56px; }
+  .top { width: 170px; background: linear-gradient(#fff1f5 0 30%, #ff8fb1 30%); }
+  .bottom { width: 250px; background: linear-gradient(#fff1f5 0 30%, #d96a9b 30%); box-shadow: 0 14px 30px #0005; }
+  #hint { min-height: 1.6em; font-weight: 700; }
+
+  .balloon { position: absolute; bottom: -140px; width: 56px; height: 70px; border-radius: 50%; animation: fly linear infinite; opacity: .85; }
+  .balloon::after { content: ""; position: absolute; left: 50%; top: 100%; width: 1px; height: 60px; background: #fff8; }
+  @keyframes fly { to { transform: translate(40px, calc(-100vh - 260px)) rotate(8deg) } }
+
+  #music { display: none; position: fixed; right: 16px; bottom: 16px; z-index: 10; border: 0; border-radius: 30px; padding: 12px 18px; font: 700 1rem Nunito, sans-serif; color: #6d1f5c; background: #fff4ec; cursor: pointer; }
+  body.open #music { display: block; }
+  button:focus-visible { outline: 3px solid #ffe29a; outline-offset: 4px; }
+</style>
+</head>
+<body>
+
+<div id="balloons"></div>
+<canvas id="confetti"></canvas>
+
+<section id="start">
+  <h1>Мамочка, тебе письмо!</h1>
+  <button class="envelope" id="envelope" aria-label="Открыть письмо"><span>♥</span></button>
+  <p>Нажми на конверт и включи звук 🔊</p>
+</section>
+
+<main>
+  <h1 id="title"></h1>
+  <p class="wish" id="wish"></p>
+  <div>
+    <button class="cake" id="cake" aria-label="Задуть свечи">
+      <span class="candles"><i class="candle"></i><i class="candle"></i><i class="candle"></i></span>
+      <span class="layer top"></span>
+      <span class="layer bottom"></span>
+    </button>
+    <p id="hint">Загадай желание и нажми на торт ✨</p>
+  </div>
+  <p id="sign"></p>
+</main>
+
+<button id="music">🔊 Музыка</button>
+
+<script>
+// ====== ИЗМЕНИ ТЕКСТ ЗДЕСЬ ======
+const TITLE = "С днём рождения, мамочка!";
+const WISH = "Родная моя, спасибо тебе за тепло, заботу и терпение. Пусть у тебя будет крепкое здоровье, много поводов улыбаться и время на то, что ты любишь. Я очень тебя люблю! 💐";
+const SIGN = "С любовью, Илья ❤";
+// =================================
+
+const title_el = document.getElementById('title');
+title_el.textContent = TITLE;
+document.getElementById('wish').textContent = WISH;
+document.getElementById('sign').textContent = SIGN;
+
+// Шарики
+const colors = ['#ff6f9f', '#ffd166', '#8ecae6', '#c77dff', '#ff9f68'];
+for (let i = 0; i < 12; i++) {
+  const b = document.createElement('div');
+  b.className = 'balloon';
+  b.style.cssText = `left:${Math.random() * 95}%;background:${colors[i % 5]};` +
+    `animation-duration:${10 + Math.random() * 10}s;animation-delay:${-Math.random() * 15}s`;
+  document.getElementById('balloons').appendChild(b);
+}
+
+// Конфетти
+const canvas = document.getElementById('confetti');
+const ctx = canvas.getContext('2d');
+let parts = [], running = false;
+function resize() { canvas.width = innerWidth; canvas.height = innerHeight; }
+addEventListener('resize', resize); resize();
+function burst(x, y, n = 150) {
+  for (let i = 0; i < n; i++) parts.push({
+    x, y, vx: (Math.random() - .5) * 14, vy: -Math.random() * 14 - 3,
+    s: 5 + Math.random() * 7, a: Math.random() * 6, c: colors[i % 5], heart: i % 9 === 0
+  });
+  if (!running) { running = true; requestAnimationFrame(draw); }
+}
+function draw() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  for (const p of parts) {
+    p.vy += .25; p.vx *= .99; p.vy *= .99; p.x += p.vx; p.y += p.vy; p.a += .12;
+    ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a); ctx.fillStyle = p.c;
+    if (p.heart) { ctx.font = p.s * 2.4 + 'px serif'; ctx.fillText('♥', 0, 0); }
+    else ctx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2);
+    ctx.restore();
+  }
+  parts = parts.filter(p => p.y < canvas.height + 30);
+  running = parts.length > 0;
+  if (running) requestAnimationFrame(draw);
+}
+
+// Музыка: мелодия Happy Birthday играет прямо из браузера, файл не нужен
+let audio, gain, timer, playing = false;
+const N = { C3:130.81, F3:174.61, G3:196, G4:392, A4:440, B4:493.88, C5:523.25, D5:587.33, E5:659.25, F5:698.46, G5:783.99 };
+const melody = [
+  ['G4',.75],['G4',.25],['A4',1],['G4',1],['C5',1],['B4',2],
+  ['G4',.75],['G4',.25],['A4',1],['G4',1],['D5',1],['C5',2],
+  ['G4',.75],['G4',.25],['G5',1],['E5',1],['C5',1],['B4',1],['A4',1],
+  ['F5',.75],['F5',.25],['E5',1],['C5',1],['D5',1],['C5',3]
+];
+const bass = [[1,'C3'],[4,'G3'],[7,'G3'],[10,'C3'],[13,'C3'],[16,'F3'],[19,'C3'],[21,'G3'],[22,'C3']];
+function note(freq, time, len, vol) {
+  const o = audio.createOscillator(), g = audio.createGain();
+  o.type = 'triangle'; o.frequency.value = freq;
+  g.gain.setValueAtTime(0, time);
+  g.gain.linearRampToValueAtTime(vol, time + .02);
+  g.gain.exponentialRampToValueAtTime(.001, time + len + .4);
+  o.connect(g).connect(gain); o.start(time); o.stop(time + len + .5);
+}
+function playSong() {
+  const beat = .55, start = audio.currentTime + .1;
+  let t = 0;
+  for (const [n, d] of melody) { note(N[n], start + t * beat, d * beat, .25); t += d; }
+  for (const [b, n] of bass) note(N[n], start + b * beat, 2.5 * beat, .12);
+  timer = setTimeout(playSong, (t + 2) * beat * 1000);
+}
+function setMusic(on) {
+  clearTimeout(timer);
+  if (gain) gain.disconnect();
+  playing = on;
+  if (on) {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    audio.resume();
+    gain = audio.createGain(); gain.connect(audio.destination);
+    playSong();
+  }
+  document.getElementById('music').textContent = on ? '🔊 Музыка' : '🔇 Музыка';
+}
+
+document.getElementById('music').onclick = () => setMusic(!playing);
+document.getElementById('envelope').onclick = () => {
+  document.body.classList.add('open');
+  setMusic(true);
+  burst(innerWidth / 2, innerHeight / 2, 220);
+  setTimeout(() => burst(innerWidth * .2, innerHeight * .7), 700);
+  setTimeout(() => burst(innerWidth * .8, innerHeight * .7), 1200);
+};
+const cake = document.getElementById('cake');
+cake.onclick = () => {
+  const out = cake.classList.toggle('out');
+  document.getElementById('hint').textContent = out ? 'Желание обязательно сбудется! 🎉' : 'Загадай желание и нажми на торт ✨';
+  if (out) burst(innerWidth / 2, innerHeight * .65);
+};
+</script>
+</body>
+</html>
